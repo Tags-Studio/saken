@@ -80,7 +80,7 @@ const camera = new THREE.PerspectiveCamera(64, 1, 0.05, 60);
 camera.rotation.order = 'YXZ';
 
 const pos = { x: ROOMS[0].x, y: ROOMS[0].y };
-let yaw = ROOMS[0].yaw, pitch = -0.08, stride = 0, path = [], room = 'living', dirty = true, model = null;
+let yaw = ROOMS[0].yaw, pitch = -0.08, pace = 0, speed = 0, path = [], room = 'living', dirty = true, model = null;
 
 const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/'));
 loader.load('villa_898_baked.glb?v=5', gltf => {
@@ -132,13 +132,12 @@ stage.addEventListener('pointerup', e => {
 });
 
 /* ---------- phone motion ---------- */
-const STEP = .6;                                                 // metres per real step
 Motion.pitch = () => pitch;
 Motion.onLook = (dyaw, p) => { yaw += dyaw; pitch = Math.max(-1.45, Math.min(1.45, p)); dirty = true; };
-Motion.onStep = n => { if (dlg.open) return; path = []; stride = Math.min(stride + n * STEP, 1.5); };
+Motion.onWalk = v => { pace = dlg.open ? 0 : v; if (pace > .3) path = []; };        // m/s, straight from the sensors
 
 function jump(r) {
-  path = []; stride = 0; stage.classList.add('cut');
+  path = []; speed = 0; stage.classList.add('cut');
   setTimeout(() => { Object.assign(pos, nearestFree(r.x, r.y)); yaw = r.yaw; if (!Motion.on) pitch = -.08; room = r.id; App.setRoom(room); dirty = true; stage.classList.remove('cut'); }, 200);
 }
 App.onLang(() => { App.buildRooms(ROOMS, room, jump); hint.textContent = App.t(touch ? 'hintTouch' : 'hintKeys'); });
@@ -159,19 +158,25 @@ function step(dx, dy) {
   if (canStand(pos.x, pos.y + dy)) { pos.y += dy; return true; }
   return false;
 }
+// Keep up with the visitor on slower phones: lower the resolution when frames run late while moving.
+let slow = 0, ratio = renderer.getPixelRatio();
+function tune(dt) {
+  if (!dirty || document.hidden) return;
+  slow = Math.max(0, slow + (dt > .024 ? 1 : -1));
+  if (slow > 25 && ratio > 1) { ratio = Math.max(1, ratio - .25); renderer.setPixelRatio(ratio); slow = 0; }
+}
 let last = performance.now(), roomCheck = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min((now - last) / 1000, .05); last = now;
+  const dt = Math.min((now - last) / 1000, .1); last = now;
+  speed += (pace - speed) * (1 - Math.exp(-dt / .07));
+  tune(dt);
   const f = keys.fwd - keys.back, s = keys.right - keys.left;
   if (f || s) {
-    stride = 0;
     const d = 2.2 * dt / Math.hypot(f, s), sin = Math.sin(yaw), cos = Math.cos(yaw);
     if (step((-sin * f + cos * s) * d, (cos * f + sin * s) * d)) dirty = true;
-  } else if (stride > 0) {
-    const d = Math.min(stride, 1.5 * dt);                        // glide through each step instead of jumping
-    stride = step(-Math.sin(yaw) * d, Math.cos(yaw) * d) ? stride - d : 0;
-    dirty = true;
+  } else if (speed > .02) {
+    if (step(-Math.sin(yaw) * speed * dt, Math.cos(yaw) * speed * dt)) dirty = true;
   } else if (path.length) {
     const t = path[0], dx = t.x - pos.x, dy = t.y - pos.y, dist = Math.hypot(dx, dy), d = 2.4 * dt;
     if (dist <= d) { pos.x = t.x; pos.y = t.y; path.shift(); }

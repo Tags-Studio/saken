@@ -20,24 +20,25 @@
     return { yaw: Math.atan2(-hx, hy), pitch: Math.asin(sin) };
   }
 
-  // Counts walking steps from vertical acceleration (m/s²). A step is a bump then a dip at walking rhythm;
-  // the first one only counts once a second follows, so a single shake of the hand does not move the visitor.
-  function stepCounter(onStep) {
-    let v = 0, base = 0, t0 = 0, peak = 0, last = 0, streak = 0;
+  // Turns vertical acceleration (m/s²) into a walking speed (m/s). Movement starts on the first footfall, follows the
+  // walking rhythm, and stops shortly after the steps stop. A single shake of the hand moves the visitor about 30 cm at most.
+  const STEP = .62;                                                       // metres per real step
+  function walkMeter() {
+    let v = 0, base = 0, t0 = 0, armed = true, last = -1e9, until = 0, speed = 0, first = false;
     return (acc, t, turning) => {
       const dt = t0 ? Math.min((t - t0) / 1000, .1) : 0; t0 = t;
-      v += (acc - v) * (1 - Math.exp(-dt / .05));
+      v += (acc - v) * (1 - Math.exp(-dt / .03));
       base += (v - base) * (1 - Math.exp(-dt / .8));
       const x = v - base;
-      if (turning) { peak = 0; return; }
-      if (x > .7) peak = t;
-      else if (x < -.35 && peak && t - peak < 600) {
-        peak = 0;
-        const gap = t - last;
-        if (gap < 280) return;
-        last = t; streak = gap < 1300 ? streak + 1 : 1;
-        if (streak === 2) onStep(2); else if (streak > 2) onStep(1);
+      if (x < 0) armed = true;
+      if (armed && x > .8 && !turning && t - last > 270) {
+        const gap = t - last; armed = false; last = t; first = gap >= 1100;
+        if (gap < 1100) { const now = Math.min(1.8, STEP * 1000 / gap); speed = speed > .7 ? speed + (now - speed) * .5 : now; until = t + Math.min(gap * 1.3, 850); }
+        else { speed = .7; until = t + 300; }                             // first step: go now, confirm with the next one
       }
+      // the second footfall comes about half a second after the first: keep gliding slowly until then
+      if (t > until) { if (first && t - last < 700) return .15; speed = 0; }
+      return speed;
     };
   }
 
@@ -50,7 +51,7 @@
     clearTimeout(noteTimer); noteTimer = setTimeout(() => note.classList.add('gone'), ms);
   }
 
-  const M = window.Motion = { on: false, heading, stepCounter, pitch: null, onLook: null, onStep: null };
+  const M = window.Motion = { on: false, heading, walkMeter, pitch: null, onLook: null, onWalk: null };
   let prev = null, prevT = 0, turn = 0, target = null, seen = false, lock = null, wait = 0, session = 0;
 
   function orient(e) {
@@ -61,7 +62,7 @@
     prev = h.yaw; prevT = now; target = h.pitch;
   }
   let low = null;
-  const count = stepCounter(n => { if (M.on && M.onStep) M.onStep(n); });
+  let meter = walkMeter();
   function motion(e) {
     const i = e.accelerationIncludingGravity, a = e.acceleration, r = e.rotationRate;
     if (!i || i.x === null) return;
@@ -72,14 +73,17 @@
       g = low; d = n.map((v, k) => v - g[k]);
     }
     const len = Math.hypot(...g) || 1;
-    count((d[0] * g[0] + d[1] * g[1] + d[2] * g[2]) / len, performance.now(), r ? Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0) > 150 : false);
+    const speed = meter((d[0] * g[0] + d[1] * g[1] + d[2] * g[2]) / len, performance.now(), r ? Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0) > 150 : false);
+    if (M.on) M.onWalk(speed);
   }
-  function loop() {
+  let loopT = 0;
+  function loop(now) {
     if (!M.on) return;
     requestAnimationFrame(loop);
+    const k = 1 - Math.exp(-Math.min(now - loopT, 100) / 18); loopT = now;    // just enough smoothing to hide sensor noise
     const pitch = M.pitch();                                              // read back: changing rooms resets the view
     if (target === null || !Number.isFinite(pitch)) return;
-    const dy = turn * .4, dp = (target - pitch) * .4;
+    const dy = turn * k, dp = (target - pitch) * k;
     if (Math.abs(dy) < 2e-4 && Math.abs(dp) < 2e-4) return;
     turn -= dy;
     M.onLook(dy, pitch + dp);
@@ -87,23 +91,23 @@
   async function awake() { try { lock = await navigator.wakeLock?.request('screen'); if (!M.on) lock?.release(); } catch {} }
 
   function stop() {
-    M.on = false; session++; clearTimeout(wait);
+    M.on = false; M.onWalk?.(0); session++; clearTimeout(wait);
     removeEventListener('deviceorientation', orient); removeEventListener('devicemotion', motion);
     btn.setAttribute('aria-pressed', 'false'); lock?.release?.().catch(() => {}); lock = null;
   }
   async function start() {
     const mine = ++session;
     try {                                                                 // both requests must start inside the tap
-      const ask = [window.DeviceOrientationEvent, M.onStep && window.DeviceMotionEvent].filter(E => E && E.requestPermission).map(E => E.requestPermission());
+      const ask = [window.DeviceOrientationEvent, M.onWalk && window.DeviceMotionEvent].filter(E => E && E.requestPermission).map(E => E.requestPermission());
       if ((await Promise.all(ask)).some(r => r !== 'granted')) return say('motionDenied', 8000);
     } catch { return say('motionDenied', 8000); }
     if (mine !== session) return;
-    prev = target = low = null; turn = 0; seen = false; M.on = true;
+    prev = target = low = null; turn = 0; seen = false; meter = walkMeter(); M.on = true;
     btn.setAttribute('aria-pressed', 'true');
     addEventListener('deviceorientation', orient);
-    if (M.onStep) addEventListener('devicemotion', motion);
+    if (M.onWalk) addEventListener('devicemotion', motion);
     M.onStart?.(); awake(); requestAnimationFrame(loop);
-    say(M.onStep ? 'motionWalk' : 'motionLook', 7000);
+    say(M.onWalk ? 'motionWalk' : 'motionLook', 7000);
     wait = setTimeout(() => { if (!seen) { stop(); say('motionNone', 8000); } }, 2000);
   }
   btn.hidden = !matchMedia('(pointer: coarse)').matches;
