@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>فيلا 898 | مشي حر | ساكن</title>
+  <meta name="description" content="امشِ بحرية داخل فيلا 898 من ساكن: 103.8 م²، غرفتا نوم، مفروشة بالكامل.">
+  <meta name="theme-color" content="#644836">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="فيلا 898 | مشي حر | ساكن">
+  <meta property="og:description" content="امشِ بحرية داخل فيلا 898 من ساكن: 103.8 م²، غرفتا نوم، مفروشة بالكامل.">
+  <meta property="og:image" content="og.jpg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/madani-medium.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    #stage { cursor: grab; touch-action: none; transition: opacity .2s; }
+    #stage:active { cursor: grabbing; }
+    #stage.cut { opacity: 0; }
+    .pad { position: fixed; z-index: 18; inset-inline-start: var(--edge); bottom: calc(var(--dock, 80px) + 16px); display: none; grid-template: repeat(2, 48px) / repeat(3, 48px); gap: 6px; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .pad button { background: var(--paper); border-radius: 50%; display: grid; place-items: center; box-shadow: var(--shadow); touch-action: none; }
+    .pad button:first-child { grid-column: 2; }
+    .pad button:nth-child(2) { grid-column: 1; }
+    .pad button.on { background: var(--brown); color: var(--paper); }
+    .pad svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .hint { position: fixed; z-index: 17; left: 50%; bottom: calc(var(--dock, 80px) + 18px); transform: translateX(-50%); background: var(--paper); padding: 9px 18px; border-radius: 20px; box-shadow: var(--shadow); white-space: nowrap; transition: opacity .5s; pointer-events: none; }
+    .hint.gone { opacity: 0; }
+    @media (pointer: coarse), (max-width: 640px) { .pad { display: grid; } .hint { bottom: calc(var(--dock, 80px) + 132px); } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <div class="logo-tab"><img src="assets/logo-cream.svg" alt="ساكن Saken" width="112" height="58"></div>
+
+  <nav class="tools">
+    <a data-mode="index.html" href="index.html" data-t="mode360">جولة 360°</a>
+    <a data-mode="walk.html" href="walk.html" data-t="modeWalk" aria-current="page">مشي حر</a>
+    <i></i>
+    <button id="lang" data-t="langBtn">EN</button>
+  </nav>
+
+  <section class="plan" id="plan">
+    <button class="plan-toggle" id="plan-toggle" aria-expanded="true"><span data-t="plan">المخطط</span><svg width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 6.5 6 1.5l5 5"/></svg></button>
+    <div class="plan-body" id="plan-body">
+      <img src="floorplan_unit.jpg" alt="" width="1200" height="1560">
+      <div class="here dot" id="here"><svg viewBox="0 0 100 135"><path d="M50 132C38 108 6 78 6 46a44 42 0 0 1 88 0C94 78 62 108 50 132Z"/></svg></div>
+    </div>
+  </section>
+
+  <div class="pad" id="pad" dir="ltr">
+    <button data-dir="fwd" data-label="fwd"><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button>
+    <button data-dir="left" data-label="left"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+    <button data-dir="back" data-label="back"><svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg></button>
+    <button data-dir="right" data-label="right"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+  </div>
+  <div class="hint" id="hint"></div>
+
+  <button class="motion" id="motion" aria-pressed="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8.5 2 12l2.5 3.5M19.5 8.5 22 12l-2.5 3.5"/></svg><span data-t="motion">حرّك بالجوال</span></button>
+
+  <footer class="dock">
+    <div class="title"><h1 data-t="villa">فيلا 898</h1><p data-t="facts">103.8 م²، غرفتا نوم، مفروشة بالكامل</p></div>
+    <div class="rooms" id="rooms"></div>
+    <div class="actions"><a class="btn" id="contact" href="#"></a><button class="btn solid" id="book" data-t="book">احجز معاينة</button></div>
+  </footer>
+
+  <div class="intro" id="intro">
+    <svg class="petal a" viewBox="0 0 100 135"><path vector-effect="non-scaling-stroke" style="stroke-width:5vmax" d="M50 132C38 108 6 78 6 46a44 42 0 0 1 88 0C94 78 62 108 50 132Z"/></svg>
+    <svg class="petal b" viewBox="0 0 100 135"><path vector-effect="non-scaling-stroke" style="stroke-width:5vmax" d="M50 132C38 108 6 78 6 46a44 42 0 0 1 88 0C94 78 62 108 50 132Z"/></svg>
+    <img src="assets/logo-cream.svg" alt="ساكن Saken" width="260" height="134">
+    <div class="bar"><span></span></div>
+    <div class="msg" data-t="loading" role="status">جارٍ تجهيز الجولة</div>
+    <button class="btn" hidden data-t="retry">إعادة المحاولة</button>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/site.js"></script>
+  <script src="assets/motion.js"></script>
+  <script src="nav_grid.js"></script>
+  <script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+  <script type="module" src="assets/walk.js"></script>
+  <script type="module">
+    // Runs after walk.js; if a CDN import failed, walk.js never started.
+    if (!window.WALK) App.fail();
+  </script>
+</body>
+</html>
