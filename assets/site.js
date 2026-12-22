@@ -3,7 +3,7 @@
   const C = window.SITE;
   const T = {
     ar: {
-      villa: 'فيلا 898', facts: '103.8 م²، غرفتا نوم، مفروشة بالكامل', mode360: 'جولة 360°', modeWalk: 'مشي حر', langBtn: 'EN',
+      villa: 'فيلا 898', facts: window.SITE.demo ? 'نموذج تصميم الصالة والطعام' : '103.8 م²، غرفتا نوم، مفروشة بالكامل', mode360: 'جولة 360°', modeWalk: 'مشي حر', langBtn: 'EN',
       rotate: 'دوران تلقائي', plan: 'المخطط', book: 'احجز معاينة', whatsapp: 'واتساب', call: 'اتصل بنا', close: 'إغلاق',
       bookTitle: 'احجز معاينة', bookText: 'اترك بياناتك ويتواصل معك فريق ساكن لتحديد الموعد.', name: 'الاسم', phone: 'رقم الجوال',
       errName: 'اكتب اسمك.', errPhone: 'اكتب رقم جوال صحيح، مثل 0512345678.', send: 'إرسال الطلب', sending: 'جارٍ الإرسال',
@@ -17,7 +17,7 @@
       motionDenied: 'لم يُسمح باستخدام حساسات الحركة. أغلق الصفحة وافتحها، ثم اختر السماح.', motionNone: 'حساسات الحركة غير متاحة في هذا المتصفح. افتح الرابط في Safari أو Chrome.'
     },
     en: {
-      villa: 'Villa 898', facts: '103.8 m², 2 bedrooms, fully furnished', mode360: '360° tour', modeWalk: 'Free walk', langBtn: 'عربي',
+      villa: 'Villa 898', facts: window.SITE.demo ? 'Living and dining design sample' : '103.8 m², 2 bedrooms, fully furnished', mode360: '360° tour', modeWalk: 'Free walk', langBtn: 'عربي',
       rotate: 'Auto-rotate', plan: 'Floor plan', book: 'Book a viewing', whatsapp: 'WhatsApp', call: 'Call us', close: 'Close',
       bookTitle: 'Book a viewing', bookText: 'Leave your details and the Saken team will contact you to set a time.', name: 'Name', phone: 'Mobile number',
       errName: 'Enter your name.', errPhone: 'Enter a valid mobile number, such as 0512345678.', send: 'Send request', sending: 'Sending',
@@ -40,7 +40,9 @@
     t: k => T[App.lang][k],
     onLang: fn => { listeners.push(fn); fn(App.lang); },
     // Blender metres on the unit -> % on floorplan_unit.jpg (orthographic camera: x -0.346..9.346, y -0.3..12.3)
-    planPos: (x, y) => ({ left: `${(x + 0.346) / 9.6923 * 100}%`, top: `${(12.3 - y) / 12.6 * 100}%` }),
+    // demo plan: x -0.097..5.997, y -0.1..7.7
+    planPos: (x, y) => C.demo ? { left: `${(x + 0.097) / 6.094 * 100}%`, top: `${(7.7 - y) / 7.8 * 100}%` } : { left: `${(x + 0.346) / 9.6923 * 100}%`, top: `${(12.3 - y) / 12.6 * 100}%` },
+    rooms: all => C.demo ? all.filter(r => C.demo.includes(r.id)) : all,
     buildRooms(rooms, current, go) {
       const list = $('#rooms'), plan = $('#plan-body');
       list.replaceChildren(); plan.querySelectorAll('.pin').forEach(e => e.remove());

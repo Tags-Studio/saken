@@ -5,15 +5,15 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 window.WALK = true;
 const App = window.App, EYE = 1.5;
 // x, y in Blender metres (three.js: x, -z). yaw: radians, 0 = north, counter-clockwise.
-const ROOMS = [
+const ROOMS = App.rooms([
   { id: 'living',   ar: 'الصالة',         en: 'Living room',    x: 3.85, y: 3.30, yaw: 2.35 },
-  { id: 'dining',   ar: 'الطعام',         en: 'Dining',         x: 4.30, y: 5.50, yaw: 1.55 },
+  { id: 'dining',   ar: 'الطعام',         en: 'Dining',         x: 4.85, y: 5.60, yaw: 1.75 },
   { id: 'kitchen',  ar: 'المطبخ',         en: 'Kitchen',        x: 5.40, y: 4.45, yaw: -1.57 },
   { id: 'bedroom1', ar: 'النوم الرئيسية', en: 'Master bedroom', x: 2.45, y: 9.10, yaw: 0.65 },
   { id: 'bath1',    ar: 'الحمام الرئيسي', en: 'Master bath',    x: 4.45, y: 9.65, yaw: 0 },
   { id: 'bedroom2', ar: 'النوم الثانية',  en: 'Second bedroom', x: 6.65, y: 9.10, yaw: -0.65 },
   { id: 'bath2',    ar: 'حمام الضيوف',    en: 'Guest bath',     x: 7.15, y: 7.10, yaw: 3.14 }
-];
+]);
 
 /* ---------- walkable floor ---------- */
 const G = window.NAV_GRID, free = new Uint8Array(G.w * G.h);
@@ -75,7 +75,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.toneMapping = THREE.NoToneMapping;     // AgX is already baked into the textures
 stage.append(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xebe3d3);
+scene.background = new THREE.Color(window.SITE.demo ? 0x000000 : 0xebe3d3);
 const camera = new THREE.PerspectiveCamera(64, 1, 0.05, 60);
 camera.rotation.order = 'YXZ';
 
@@ -83,11 +83,12 @@ const pos = { x: ROOMS[0].x, y: ROOMS[0].y };
 let yaw = ROOMS[0].yaw, pitch = -0.08, pace = 0, speed = 0, path = [], room = 'living', dirty = true, model = null;
 
 const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/'));
-loader.load('villa_898_baked.glb?v=5', gltf => {
+loader.load('villa_898_baked.glb?v=7', gltf => {
   model = gltf.scene;
   model.traverse(o => {
     if (!o.isMesh) return;
     if (o.name === 'Glass' || o.material.name === 'Glass') o.material = new THREE.MeshBasicMaterial({ color: 0xeef4f1, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide });
+    else if (o.name === 'Blackout' || o.material.name === 'BlackoutFlat') o.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
     else if (o.material.map) o.material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   });
   scene.add(model); dirty = true;

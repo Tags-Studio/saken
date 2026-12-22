@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>فيلا 898 | جولة 360° | ساكن</title>
-  <meta name="description" content="تجوّل داخل فيلا 898 من ساكن: 103.8 م²، غرفتا نوم، مفروشة بالكامل.">
+  <meta name="description" content="نموذج تصميم الصالة والطعام في فيلا 898 من ساكن.">
   <meta name="theme-color" content="#644836">
   <meta property="og:type" content="website">
   <meta property="og:title" content="فيلا 898 | جولة 360° | ساكن">
-  <meta property="og:description" content="تجوّل داخل فيلا 898 من ساكن: 103.8 م²، غرفتا نوم، مفروشة بالكامل.">
+  <meta property="og:description" content="نموذج تصميم الصالة والطعام في فيلا 898 من ساكن.">
   <meta property="og:image" content="og.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/madani-medium.ttf" as="font" type="font/ttf" crossorigin>
@@ -41,7 +41,7 @@
   <section class="plan" id="plan">
     <button class="plan-toggle" id="plan-toggle" aria-expanded="true"><span data-t="plan">المخطط</span><svg width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 6.5 6 1.5l5 5"/></svg></button>
     <div class="plan-body" id="plan-body">
-      <img src="floorplan_unit.jpg" alt="" width="1200" height="1560">
+      <img src="floorplan_unit.jpg?v=6" alt="" width="1200" height="1536">
       <div class="here" id="here"><svg viewBox="0 0 100 135"><path d="M50 132C38 108 6 78 6 46a44 42 0 0 1 88 0C94 78 62 108 50 132Z"/></svg></div>
     </div>
   </section>
@@ -49,7 +49,7 @@
   <button class="motion" id="motion" aria-pressed="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8.5 2 12l2.5 3.5M19.5 8.5 22 12l-2.5 3.5"/></svg><span data-t="motion">حرّك بالجوال</span></button>
 
   <footer class="dock">
-    <div class="title"><h1 data-t="villa">فيلا 898</h1><p data-t="facts">103.8 م²، غرفتا نوم، مفروشة بالكامل</p></div>
+    <div class="title"><h1 data-t="villa">فيلا 898</h1><p data-t="facts">نموذج تصميم الصالة والطعام</p></div>
     <div class="rooms" id="rooms"></div>
     <div class="actions"><a class="btn" id="contact" href="#"></a><button class="btn solid" id="book" data-t="book">احجز معاينة</button></div>
   </footer>
@@ -69,15 +69,15 @@
   <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
   <script>
     // x, y: camera position in Blender metres. yaw 0 = north (+Y), clockwise.
-    const ROOMS = [
-      { id: 'living',   ar: 'الصالة',         en: 'Living room',    x: 3.85, y: 3.30, yaw: 205, to: { dining: [-4, 10], kitchen: [-4, 60] } },
-      { id: 'dining',   ar: 'الطعام',         en: 'Dining',         x: 4.30, y: 5.50, yaw: -75, to: { living: [-5, 190], kitchen: [-5, 120], bedroom1: [-3, -13], bedroom2: [-3, 22] } },
+    const ROOMS = App.rooms([
+      { id: 'living',   ar: 'الصالة',         en: 'Living room',    x: 3.85, y: 3.30, yaw: 205, to: { dining: [-12, 23], kitchen: [-4, 60] } },
+      { id: 'dining',   ar: 'الطعام',         en: 'Dining',         x: 4.85, y: 5.60, yaw: -100, to: { living: [-12, 203], kitchen: [-5, 120], bedroom1: [-3, -13], bedroom2: [-3, 22] } },
       { id: 'kitchen',  ar: 'المطبخ',         en: 'Kitchen',        x: 6.30, y: 4.45, yaw: 90,  to: { dining: [-5, -65], living: [-5, -100] } },
       { id: 'bedroom1', ar: 'النوم الرئيسية', en: 'Master bedroom', x: 2.45, y: 9.10, yaw: -35, to: { dining: [-3, 116], bath1: [-3, 71] } },
       { id: 'bath1',    ar: 'الحمام الرئيسي', en: 'Master bath',    x: 4.45, y: 9.65, yaw: 0,   to: { bedroom1: [-3, -96] } },
       { id: 'bedroom2', ar: 'النوم الثانية',  en: 'Second bedroom', x: 6.65, y: 9.10, yaw: 35,  to: { dining: [-3, -134], bath2: [-3, 163] } },
       { id: 'bath2',    ar: 'حمام الضيوف',    en: 'Guest bath',     x: 7.15, y: 7.10, yaw: 150, to: { bedroom2: [-3, 2] } }
-    ];
+    ]);
     const room = id => ROOMS.find(r => r.id === id);
     let viewer, current = 'living';
     const go = r => { if (viewer && r.id !== current) viewer.loadScene(r.id); };
@@ -91,8 +91,8 @@
     if (!window.pannellum) App.fail();
     else {
       const scenes = Object.fromEntries(ROOMS.map(r => [r.id, {
-        type: 'equirectangular', panorama: `panos/${r.id}.jpg`, yaw: r.yaw, pitch: -3,
-        hotSpots: Object.entries(r.to).map(([id, [pitch, yaw]]) => ({ pitch, yaw, type: 'scene', sceneId: id, cssClass: 'spot', createTooltipFunc: spot, createTooltipArgs: id }))
+        type: 'equirectangular', panorama: `panos/${r.id}.jpg?v=6`, yaw: r.yaw, pitch: -3,
+        hotSpots: Object.entries(r.to).filter(([id]) => room(id)).map(([id, [pitch, yaw]]) => ({ pitch, yaw, type: 'scene', sceneId: id, cssClass: 'spot', createTooltipFunc: spot, createTooltipArgs: id }))
       }]));
       const portrait = innerHeight > innerWidth;
       viewer = pannellum.viewer('stage', {
