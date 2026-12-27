@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
+import { loadRoom } from './hd.js';
+
 window.WALK = true;
 const App = window.App, EYE = 1.5;
 // x, y in Blender metres (three.js: x, -z). yaw: radians, 0 = north, counter-clockwise.
@@ -83,17 +85,26 @@ const pos = { x: ROOMS[0].x, y: ROOMS[0].y };
 let yaw = ROOMS[0].yaw, pitch = -0.08, pace = 0, speed = 0, path = [], room = 'living', dirty = true, model = null;
 
 const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/'));
-loader.load('villa_898_baked.glb?v=7', gltf => {
-  model = gltf.scene;
-  model.traverse(o => {
-    if (!o.isMesh) return;
-    if (o.name === 'Glass' || o.material.name === 'Glass') o.material = new THREE.MeshBasicMaterial({ color: 0xeef4f1, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide });
-    else if (o.name === 'Blackout' || o.material.name === 'BlackoutFlat') o.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
-    else if (o.material.map) o.material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  });
-  scene.add(model); dirty = true;
-  requestAnimationFrame(() => requestAnimationFrame(App.ready));
-}, e => { if (e.total) App.progress(e.loaded / e.total * .95); }, App.fail);
+// Test build: the new room first, the client demo's room on request, both from the same spot.
+let hd = null, old = null, useOld = false;
+function loadOld() {
+  return old ||= new Promise((ok, no) => loader.load('villa_898_baked.glb?v=7', g => {
+    g.scene.traverse(o => {
+      if (!o.isMesh) return;
+      if (o.name === 'Glass' || o.material.name === 'Glass') o.material = new THREE.MeshBasicMaterial({ color: 0xeef4f1, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide });
+      else if (o.name === 'Blackout' || o.material.name === 'BlackoutFlat') o.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
+      else if (o.material.map) o.material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    });
+    scene.add(g.scene); ok();
+  }, undefined, no));
+}
+loadRoom(renderer, loader, App.progress).then(r => { hd = r; model = r.model; dirty = true; requestAnimationFrame(() => requestAnimationFrame(App.ready)); }, e => { console.error(e); App.fail(); });
+const swap = document.getElementById('swap');
+swap.addEventListener('click', async () => {
+  if (!useOld) { swap.disabled = true; try { await loadOld(); } catch { swap.disabled = false; return; } swap.disabled = false; }
+  useOld = !useOld; swap.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i === +useOld)); dirty = true;
+});
+window.TEST = { set: (x, y, w, p) => { pos.x = x; pos.y = y; yaw = w; pitch = p; path = []; dirty = true; }, get hd() { return hd; }, old: async v => { if (v) await loadOld(); useOld = v; dirty = true; }, renderer, camera, draw: () => useOld ? renderer.render(scene, camera) : hd.render(camera) };
 
 /* ---------- input ---------- */
 const keys = { fwd: 0, back: 0, left: 0, right: 0 };
@@ -197,6 +208,6 @@ function frame(now) {
     const near = ROOMS.map(r => ({ r, d: Math.hypot(r.x - pos.x, r.y - pos.y) })).sort((a, b) => a.d - b.d).find(o => o.d < 2.6 && clear(pos, nearestFree(o.r.x, o.r.y)));
     if (near && near.r.id !== room) { room = near.r.id; App.setRoom(room); }
   }
-  renderer.render(scene, camera);
+  if (useOld) renderer.render(scene, camera); else if (hd) hd.render(camera); else dirty = true;
 }
 requestAnimationFrame(frame);

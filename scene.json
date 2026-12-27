@@ -1,0 +1,423 @@
+{
+"gamma": 3.0,
+"groups": {
+"01_Walls_Living_Dining": {
+"scale": 2.25615
+},
+"02_Walls_Kitchen_Baths": {
+"scale": 5.4657
+},
+"03_Walls_Bedrooms": {
+"scale": 4.80957
+},
+"04_Floors_Main": {
+"scale": 8.29382
+},
+"05_Floors_Bedrooms_Baths": {
+"scale": 0.7627
+},
+"06_Furn_Living": {
+"scale": 4.77586
+},
+"07_Furn_Dining": {
+"scale": 2.6064
+},
+"09_Furn_Master_Bath1": {
+"scale": 1.17429
+},
+"10_Furn_Bed2_Bath2": {
+"scale": 0.66528
+},
+"11_Furn_Rugs": {
+"scale": 1.30458
+},
+"12_Furn_Plants": {
+"scale": 1.28763
+},
+"13_Furn_Special": {
+"scale": 12.0
+}
+},
+"materials": {
+"Ceiling_White": {
+"color": [
+0.83,
+0.815,
+0.785
+],
+"metal": 0.0,
+"rough": 0.5
+},
+"Wall_WarmCream": {
+"color": [
+0.64,
+0.575,
+0.485
+],
+"metal": 0.0,
+"rough": 0.5
+},
+"Metal_DarkBronze": {
+"color": [
+0.14,
+0.1,
+0.07
+],
+"metal": 0.7799999713897705,
+"rough": 0.3199999928474426
+},
+"Crown_White": {
+"color": [
+0.82,
+0.8,
+0.77
+],
+"metal": 0.0,
+"rough": 0.4000000059604645
+},
+"Floor_BeigeTile": {
+"color": [
+0.6,
+0.485,
+0.355
+],
+"metal": 0.0,
+"rough": 0.33,
+"detail": "tile",
+"relief": 0,
+"planar": 1
+},
+"Skirting_Beige": {
+"color": [
+0.5,
+0.4,
+0.29
+],
+"metal": 0.0,
+"rough": 0.4000000059604645
+},
+"Slot_Plate": {
+"color": [
+0.7,
+0.67,
+0.62
+],
+"metal": 0.0,
+"rough": 0.5
+},
+"Fabric_ChampagneSofa": {
+"color": [
+0.43,
+0.335,
+0.25
+],
+"metal": 0.0,
+"rough": 0.5,
+"detail": "polar_fleece",
+"relief": 0.3499999940395355,
+"velvet": 1
+},
+"Fabric_BrownPillow": {
+"color": [
+0.105,
+0.066,
+0.048
+],
+"metal": 0.0,
+"rough": 0.5,
+"detail": "polar_fleece",
+"relief": 0.3499999940395355,
+"velvet": 1
+},
+"Wood_DarkWalnut": {
+"color": [
+0.05,
+0.019,
+0.011
+],
+"metal": 0.0,
+"rough": 0.5,
+"detail": "smoked_walnut_veneer",
+"relief": 0.4000000059604645,
+"velvet": 0
+},
+"Fabric_CurtainBeige": {
+"color": [
+0.47,
+0.375,
+0.3
+],
+"metal": 0.0,
+"rough": 0.5,
+"detail": "rough_linen",
+"relief": 0.5,
+"velvet": 0
+},
+"Ceramic_White": {
+"color": [
+0.94,
+0.95,
+0.96
+],
+"metal": 0.0,
+"rough": 0.10000000149011612
+},
+"Brass_Antique": {
+"color": [
+0.46,
+0.31,
+0.13
+],
+"metal": 1.0,
+"rough": 0.30000001192092896
+},
+"Wood_Espresso": {
+"color": [
+0.022,
+0.013,
+0.01
+],
+"metal": 0.0,
+"rough": 0.3799999952316284
+},
+"Marble_Lamp": {
+"color": [
+0.8,
+0.78,
+0.74
+],
+"metal": 0.0,
+"rough": 0.25
+},
+"Tissue_Blue": {
+"color": [
+0.012,
+0.045,
+0.24
+],
+"metal": 0.0,
+"rough": 0.44999998807907104
+},
+"Bin_Bronze": {
+"color": [
+0.055,
+0.032,
+0.022
+],
+"metal": 0.699999988079071,
+"rough": 0.3199999928474426
+},
+"Slot_Black": {
+"color": [
+0.006,
+0.006,
+0.006
+],
+"metal": 0.0,
+"rough": 0.6000000238418579
+},
+"Plate_White": {
+"color": [
+0.8,
+0.79,
+0.77
+],
+"metal": 0.0,
+"rough": 0.30000001192092896
+},
+"Downlight_Trim": {
+"color": [
+0.85,
+0.84,
+0.82
+],
+"metal": 0.0,
+"rough": 0.3499999940395355
+},
+"Metal_BlackMatte": {
+"color": [
+0.032,
+0.032,
+0.038
+],
+"metal": 0.8199999928474426,
+"rough": 0.3400000035762787
+},
+"Fabric_DiningChair": {
+"color": [
+0.66,
+0.59,
+0.49
+],
+"metal": 0.0,
+"rough": 0.5,
+"detail": "polar_fleece",
+"relief": 0.3499999940395355,
+"velvet": 1
+},
+"Art_Sepia": {
+"color": [
+1,
+1,
+1
+],
+"metal": 0.0,
+"rough": 0.550000011920929,
+"image": "Art_Sepia"
+},
+"Art_DarkFloral": {
+"color": [
+1,
+1,
+1
+],
+"metal": 0.0,
+"rough": 0.47999998927116394,
+"image": "Art_DarkFloral"
+},
+"Black_Gloss": {
+"color": [
+0.012,
+0.011,
+0.011
+],
+"metal": 0.0,
+"rough": 0.2199999988079071
+},
+"Knob_Steel": {
+"color": [
+0.75,
+0.74,
+0.72
+],
+"metal": 1.0,
+"rough": 0.25
+},
+"TV_Screen": {
+"color": [
+0.012,
+0.014,
+0.018
+],
+"metal": 0.0,
+"rough": 0.05999999865889549
+},
+"Rug_CreamGeo": {
+"color": [
+1,
+1,
+1
+],
+"metal": 0.0,
+"rough": 0.95,
+"image": "Rug_CreamGeo",
+"relief": 0.5,
+"fuzz": "polar_fleece"
+},
+"Rug_Taupe": {
+"color": [
+1,
+1,
+1
+],
+"metal": 0.0,
+"rough": 0.95,
+"image": "Rug_Taupe",
+"relief": 0.5,
+"fuzz": "polar_fleece"
+},
+"Leaf_Palm": {
+"color": [
+1,
+1,
+1
+],
+"metal": 0.0,
+"rough": 0.4000000059604645
+},
+"Leaf_Sansevieria": {
+"color": [
+1,
+1,
+1
+],
+"metal": 0.0,
+"rough": 0.4000000059604645
+},
+"Pot_DarkBronze": {
+"color": [
+0.06,
+0.044,
+0.035
+],
+"metal": 0.0,
+"rough": 0.5,
+"detail": "smooth_concrete_floor",
+"relief": 1.2000000476837158,
+"velvet": 0
+},
+"Terracotta": {
+"color": [
+0.36,
+0.135,
+0.072
+],
+"metal": 0.0,
+"rough": 0.800000011920929
+},
+"Soil": {
+"color": [
+0.03,
+0.02,
+0.014
+],
+"metal": 0.0,
+"rough": 0.949999988079071
+},
+"Stem_Palm": {
+"color": [
+0.17,
+0.22,
+0.05
+],
+"metal": 0.0,
+"rough": 0.5
+},
+"Downlight_LED": {
+"color": [
+0.8,
+0.8,
+0.8
+],
+"metal": 0.0,
+"rough": 0.5
+},
+"Glass_Clear": {
+"color": [
+0.9,
+0.96,
+0.98
+],
+"metal": 0.0,
+"rough": 0.029999999329447746
+},
+"Fabric_SheerWhite": {
+"color": [
+0.9,
+0.885,
+0.86
+],
+"metal": 0.0,
+"rough": 0.8999999761581421
+},
+"Lamp_Shade": {
+"color": [
+0.96,
+0.9,
+0.78
+],
+"metal": 0.0,
+"rough": 0.800000011920929
+}
+}
+}
